@@ -1,0 +1,43 @@
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+
+export default function Login() {
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
+  const [serverError, setServerError] = useState(null);
+
+  const onSubmit = async (data) => {
+    setServerError(null);
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) { setServerError(json.error || 'Login failed'); return; }
+    window.location.href = '/';
+  };
+
+  return (
+    <div className="max-w-md mx-auto px-4 py-10">
+      <h1 className="text-2xl font-semibold mb-6 text-center">Log In</h1>
+      <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-1">Email</label>
+            <input type="email" className="w-full rounded border border-gray-300 px-3 py-2" {...register('email', { required: 'Email is required', pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email' } })} />
+            {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1">Password</label>
+            <input type="password" className="w-full rounded border border-gray-300 px-3 py-2" {...register('password', { required: 'Password is required' })} />
+            {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>}
+          </div>
+          {serverError && <p className="text-red-600 text-sm">{serverError}</p>}
+          <button disabled={isSubmitting} className="w-full rounded bg-blue-600 text-white px-4 py-2 hover:bg-blue-700">{isSubmitting ? 'Submitting...' : 'Log In'}</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+

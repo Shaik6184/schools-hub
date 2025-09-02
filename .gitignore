@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+data.sqlite
+data.sqlite-*
+dev.log
+dev.pid
+public/schoolImages/
